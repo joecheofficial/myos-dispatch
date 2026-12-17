@@ -2,6 +2,12 @@
 
 All notable changes to MyOS Dispatch are documented here.
 
+## v4.4.0-rc.9.4 - 2026-12-21
+
+All Sorted customer line: v4.4.0-rc.9.3 plus the goal owner fix, below.
+
+- Goal labels no longer name a worker that does not exist. At Goal Scale 3 and 4 the continuation owner is `active_session`, and the route line says the goal stops when the session does. Outside Codex, `persistenceOwner` is `none`, and the ultragoal skill's own file record is allowed, so a later session can carry on.
+
 ## v4.4.0-rc.9 - 2026-11-06
 
 All Sorted customer line: v4.4.0-rc.8 plus work-order proposals, below.

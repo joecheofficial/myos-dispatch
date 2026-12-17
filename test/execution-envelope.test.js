@@ -43,11 +43,24 @@ test("persisted goals remain explicit-only and sidecars never mutate the root go
   const explicit = buildGoalPolicy("Create a persisted goal for this migration", { goalScale: 3 });
 
   assert.equal(ordinary.persistedGoalMutation, "forbidden");
-  assert.equal(ordinary.continuationOwner, "myos_ralph");
+  assert.equal(ordinary.continuationOwner, "active_session");
   assert.equal(explicit.persistedGoalMutation, "explicit_only");
   assert.equal(explicit.continuationOwner, "codex");
   assert.equal(explicit.sidecarsMayMutateRootGoal, false);
   assert.equal(explicit.tokenBudgetSource, "user_explicit_only");
+});
+
+test("outside Codex no goal claims a persistence or continuation owner that does not exist", () => {
+  for (const surface of ["claude", "opencode", "unknown"]) {
+    const ultragoal = buildGoalPolicy("Fix this and keep going", { goalScale: 4 }, { surface });
+    assert.equal(ultragoal.persistenceOwner, "none");
+    assert.equal(ultragoal.continuationOwner, "active_session");
+    const explicit = buildGoalPolicy("Create a persisted goal for this migration", { goalScale: 4 }, { surface });
+    assert.equal(explicit.persistenceOwner, "none");
+    assert.equal(explicit.continuationOwner, "active_session");
+  }
+  assert.equal(buildGoalPolicy("Fix this", { goalScale: 4 }, { surface: "codex" }).persistenceOwner, "omx");
+  assert.equal(buildGoalPolicy("What is this?", { goalScale: 1 }, { surface: "claude" }).continuationOwner, "none");
 });
 
 test("agent roles map to bounded custom profiles while writes stay runner-owned", () => {

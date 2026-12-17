@@ -94,15 +94,17 @@ function hasExplicitGoalMutationIntent(text) {
   return !negated.test(normalized);
 }
 
-function buildGoalPolicy(text, basePlan = {}) {
+// Who carries a goal on. Only Codex has persisted goals; nothing in Dispatch runs
+// a continuation worker, so everywhere else the open session is the only owner.
+function buildGoalPolicy(text, basePlan = {}, { surface = "codex" } = {}) {
   const goalScale = Number(basePlan.goalScale || 0) || null;
   const explicit = hasExplicitGoalMutationIntent(text);
   return {
     goalScale,
     goalMode: basePlan.goalMode || null,
     persistedGoalMutation: explicit ? "explicit_only" : "forbidden",
-    persistenceOwner: goalScale === 4 ? "omx" : explicit ? "codex" : "none",
-    continuationOwner: explicit ? "codex" : goalScale >= 3 ? "myos_ralph" : "none",
+    persistenceOwner: surface !== "codex" ? "none" : goalScale === 4 ? "omx" : explicit ? "codex" : "none",
+    continuationOwner: explicit && surface === "codex" ? "codex" : explicit || goalScale >= 3 ? "active_session" : "none",
     sidecarsMayMutateRootGoal: false,
     tokenBudgetSource: "user_explicit_only",
     requiresVerificationBeforeComplete: goalScale >= 3,

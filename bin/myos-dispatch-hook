@@ -408,7 +408,7 @@ function formatLaneAssignments(surface, parallel) {
 function formatDispatchContext({ surface, hookEventName, targetKind, text, plan, autoDispatchedTasks = [], state = null }) {
   const route = compactRoute(plan);
   const parallel = route.parallelization;
-  const goalPolicy = buildGoalPolicy(text, plan);
+  const goalPolicy = buildGoalPolicy(text, plan, { surface });
   const bodyLines = [
     "[MyOS Dispatch route]",
     `Surface: ${surface}`,
@@ -439,7 +439,7 @@ function formatDispatchContext({ surface, hookEventName, targetKind, text, plan,
     parallel.repositoryRouting?.reason
       ? `Repository routing: ${parallel.repositoryRouting.reason}, writableSafe=${parallel.repositoryRouting.writableSafe ? "yes" : "no"}`
       : "",
-    `Goal persistence: ${goalPolicy.persistedGoalMutation}; continuation owner: ${goalPolicy.continuationOwner}`,
+    `Goal persistence: ${goalPolicy.persistedGoalMutation}; continuation owner: ${goalPolicy.continuationOwner}${goalPolicy.continuationOwner === "active_session" ? " (no background worker; the goal stops when this session does)" : ""}`,
     parallel.intentFidelity?.enabled
       ? `[Intent Fidelity contract] version=${parallel.intentFidelity.version} precedence=${parallel.intentFidelity.precedence[0]} default=${parallel.intentFidelity.defaultDecision} correction=${parallel.intentFidelity.correctionDetected ? "yes" : "no"}`
       : "",
@@ -573,7 +573,7 @@ function formatLeanDispatchContext(args) {
   if (parallel.taskCount || parallel.intentHorizon?.enabled || args.plan.stepContract || args.plan.stepHandoff || args.plan.jev?.routing?.recipeId) {
     return formatDispatchContext(args);
   }
-  const policy = buildGoalPolicy(args.text, args.plan);
+  const policy = buildGoalPolicy(args.text, args.plan, { surface: args.surface });
   const sourceLocations = route.dataSources.length ? dataSourceLocations(route.dataSources) : {};
   const context = {
     action: route.actionType, lane: route.route.lane || 'worker_skill',
