@@ -148,14 +148,17 @@ test("Intent Fidelity stays off outside interactive work and honors its kill swi
   assert.equal(disabled.features.intentFidelity.enabled, false);
 });
 
-test("on Claude a level 4 route allows the file record and never names a missing worker", () => {
+test("on Claude a level 4 route allows the file record in every context mode and names no missing worker", () => {
   const { execFileSync } = require("node:child_process");
-  const run = (surface) => execFileSync(process.execPath, [require("node:path").join(__dirname, "../bin/myos-dispatch-hook"), `--surface=${surface}`], {
+  const run = (surface, mode) => execFileSync(process.execPath, [require("node:path").join(__dirname, "../bin/myos-dispatch-hook"), `--surface=${surface}`, `--context=${mode}`], {
     input: JSON.stringify({ hook_event_name: "UserPromptSubmit", prompt: "ultragoal: migrate the whole website and keep going until every page is verified" }),
-    encoding: "utf8", env: { ...process.env, MYOS_JEV_ENABLED: "0", MYOS_BACKGROUND_AGENTS_ENABLED: "0", MYOS_AUTO_FANOUT: "0", MYOS_DISPATCH_HOOK_CONTEXT_MODE: "full" },
+    encoding: "utf8", env: { ...process.env, MYOS_JEV_ENABLED: "0", MYOS_BACKGROUND_AGENTS_ENABLED: "0", MYOS_AUTO_FANOUT: "0" },
   });
-  const claude = run("claude");
-  assert.doesNotMatch(claude, /myos_ralph/);
-  if (/Goal: 4/.test(claude)) assert.match(claude, /App goal tools: [\s\S]*Goal record: the ultragoal skill's own file record is allowed/);
-  assert.doesNotMatch(run("codex"), /App goal tools|Goal record:/);
+  for (const mode of ["full", "lean", "compact"]) {
+    const claude = run("claude", mode);
+    assert.doesNotMatch(claude, /myos_ralph/, mode);
+    assert.match(claude, /Goal record: the ultragoal skill's own file record is allowed/, mode);
+    assert.doesNotMatch(run("codex", mode), /Goal record:/, mode);
+  }
+  assert.match(run("claude", "full"), /App goal tools: /);
 });

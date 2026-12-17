@@ -440,7 +440,6 @@ function formatDispatchContext({ surface, hookEventName, targetKind, text, plan,
       ? `Repository routing: ${parallel.repositoryRouting.reason}, writableSafe=${parallel.repositoryRouting.writableSafe ? "yes" : "no"}`
       : "",
     `${surface === "codex" ? "Goal persistence" : "App goal tools"}: ${goalPolicy.persistedGoalMutation}; continuation owner: ${goalPolicy.continuationOwner}${goalPolicy.continuationOwner === "active_session" ? " (no background worker)" : ""}`,
-    surface !== "codex" && Number(route.goalScale) === 4 ? "Goal record: the ultragoal skill's own file record is allowed for multi-step work, so a later session can continue it." : "",
     parallel.intentFidelity?.enabled
       ? `[Intent Fidelity contract] version=${parallel.intentFidelity.version} precedence=${parallel.intentFidelity.precedence[0]} default=${parallel.intentFidelity.defaultDecision} correction=${parallel.intentFidelity.correctionDetected ? "yes" : "no"}`
       : "",
@@ -605,6 +604,9 @@ function formatLeanDispatchContext(args) {
 }
 
 function buildContextForMode({ surface, hookEventName, targetKind, text, plan, contextMode, autoDispatchedTasks = [], state = null }) {
+  // The one durable goal record outside Codex; said in every context mode.
+  const withGoalRecord = (context) => context && surface !== "codex" && hookEventName === "UserPromptSubmit" && Number(plan.goalScale) === 4
+    ? `${context}\nGoal record: the ultragoal skill's own file record is allowed for multi-step work, so a later session can continue it.` : context;
   if (plan.stepEvidence?.verified) {
     return [
       '[MyOS Dispatch verified evidence]',
@@ -617,9 +619,9 @@ function buildContextForMode({ surface, hookEventName, targetKind, text, plan, c
     ].join('\n');
   }
   if (contextMode === "none") return "";
-  if (contextMode === "compact") return formatCompactDispatchContext({ surface, plan, autoDispatchedTasks });
-  if (contextMode === "lean") return formatLeanDispatchContext({ surface, hookEventName, targetKind, text, plan, autoDispatchedTasks, state });
-  return formatDispatchContext({ surface, hookEventName, targetKind, text, plan, autoDispatchedTasks, state });
+  if (contextMode === "compact") return withGoalRecord(formatCompactDispatchContext({ surface, plan, autoDispatchedTasks }));
+  if (contextMode === "lean") return withGoalRecord(formatLeanDispatchContext({ surface, hookEventName, targetKind, text, plan, autoDispatchedTasks, state }));
+  return withGoalRecord(formatDispatchContext({ surface, hookEventName, targetKind, text, plan, autoDispatchedTasks, state }));
 }
 
 function resolveHookPlan(text, options = {}) {
