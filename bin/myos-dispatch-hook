@@ -439,7 +439,8 @@ function formatDispatchContext({ surface, hookEventName, targetKind, text, plan,
     parallel.repositoryRouting?.reason
       ? `Repository routing: ${parallel.repositoryRouting.reason}, writableSafe=${parallel.repositoryRouting.writableSafe ? "yes" : "no"}`
       : "",
-    `Goal persistence: ${goalPolicy.persistedGoalMutation}; continuation owner: ${goalPolicy.continuationOwner}${goalPolicy.continuationOwner === "active_session" ? " (no background worker; the goal stops when this session does)" : ""}`,
+    `${surface === "codex" ? "Goal persistence" : "App goal tools"}: ${goalPolicy.persistedGoalMutation}; continuation owner: ${goalPolicy.continuationOwner}${goalPolicy.continuationOwner === "active_session" ? " (no background worker)" : ""}`,
+    surface !== "codex" && Number(route.goalScale) === 4 ? "Goal record: the ultragoal skill's own file record is allowed for multi-step work, so a later session can continue it." : "",
     parallel.intentFidelity?.enabled
       ? `[Intent Fidelity contract] version=${parallel.intentFidelity.version} precedence=${parallel.intentFidelity.precedence[0]} default=${parallel.intentFidelity.defaultDecision} correction=${parallel.intentFidelity.correctionDetected ? "yes" : "no"}`
       : "",

@@ -173,7 +173,7 @@ function buildExecutionEnvelope(input, basePlan = {}, options = {}) {
         roleRegistry: Object.keys(AGENT_PROFILES),
         killSwitch: "MYOS_BACKGROUND_AGENTS_ENABLED=0",
       },
-      goalMode: buildGoalPolicy(text, basePlan),
+      goalMode: buildGoalPolicy(text, basePlan, { surface: options.surface }),
       intentFidelity,
       intentHorizon,
       skillsAndPlugins: {

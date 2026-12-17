@@ -478,6 +478,7 @@ function buildParallelizationPlan(input, basePlan = {}, signals = {}) {
     env,
     blockedReasons,
     taskClass,
+    surface: signals.hookSurface || signals.callerProvider || undefined,
   });
   const writableEligible = Boolean(stage.capabilities?.writableGitWorktrees) &&
     repoEligibleForWritable(basePlan, blockedReasons, env, repositoryRouting);

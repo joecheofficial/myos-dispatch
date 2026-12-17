@@ -147,3 +147,15 @@ test("Intent Fidelity stays off outside interactive work and honors its kill swi
   assert.equal(scheduled.features.intentFidelity.stopReason, "non_interactive");
   assert.equal(disabled.features.intentFidelity.enabled, false);
 });
+
+test("on Claude a level 4 route allows the file record and never names a missing worker", () => {
+  const { execFileSync } = require("node:child_process");
+  const run = (surface) => execFileSync(process.execPath, [require("node:path").join(__dirname, "../bin/myos-dispatch-hook"), `--surface=${surface}`], {
+    input: JSON.stringify({ hook_event_name: "UserPromptSubmit", prompt: "ultragoal: migrate the whole website and keep going until every page is verified" }),
+    encoding: "utf8", env: { ...process.env, MYOS_JEV_ENABLED: "0", MYOS_BACKGROUND_AGENTS_ENABLED: "0", MYOS_AUTO_FANOUT: "0", MYOS_DISPATCH_HOOK_CONTEXT_MODE: "full" },
+  });
+  const claude = run("claude");
+  assert.doesNotMatch(claude, /myos_ralph/);
+  if (/Goal: 4/.test(claude)) assert.match(claude, /App goal tools: [\s\S]*Goal record: the ultragoal skill's own file record is allowed/);
+  assert.doesNotMatch(run("codex"), /App goal tools|Goal record:/);
+});
